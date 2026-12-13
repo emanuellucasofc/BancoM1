@@ -1,0 +1,20 @@
+
+banco:
+
+modelo do banco:
+    id, nome, valor, idade, genero
+
+Repositorio do banco:
+    obterTodos, obterPorId, criar, atualizar, deletar, 
+    usuarioExistente, buscarPorGenero, buscarPorIdade,
+    , buscarPorNome, buscarPorIdadeMaiorQue, buscarPorIdadeMenorQue
+
+Serviço do banco:
+    obterTodos, obterPorId, criar, atualizar, deletar, 
+    usuarioExistente, buscarPorGenero, buscarPorIdade,
+    , buscarPorNome, buscarPorIdadeMaiorQue, buscarPorIdadeMenorQue
+
+Controller do banco:
+    obterTodos, obterPorId, criar, atualizar, deletar, 
+    usuarioExistente, buscarPorGenero, buscarPorIdade,
+    , buscarPorNome, buscarPorIdadeMaiorQue, buscarPorIdadeMenorQue

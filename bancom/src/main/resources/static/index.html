@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BancoM — Banco Digital</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <button type="button" class="brand-btn" id="btnHomeLogo" title="Voltar para seleção de contas">
+                <div class="brand-logo">M</div>
+                <div class="brand-text">
+                    <span class="brand-title">BancoM</span>
+                    <span class="brand-sub">Digital Banking</span>
+                </div>
+            </button>
+
+            <div class="topbar-actions">
+                <span class="api-pill" id="activeEndpointBadge" title="Última rota chamada no Spring Boot">GET /api/usuarios</span>
+                <button type="button" class="btn btn-ghost" id="btnVisaoAgencia">Visão Agência</button>
+                <button type="button" class="btn btn-ghost hidden" id="btnTrocarConta">⇄ Trocar Conta</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- ================= TELA 1: SELEÇÃO DE CONTA + ABRIR CONTA ================= -->
+        <section id="telaAcesso" class="access-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2>Acessar Conta Digital</h2>
+                        <p class="muted">Escolha um correntista para entrar no aplicativo do banco</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnAtualizarAcesso">↻ Atualizar</button>
+                </div>
+
+                <div id="gridContas" class="accounts-grid"></div>
+
+                <div id="emptyContas" class="empty-state hidden">
+                    <div class="empty-icon">🏦</div>
+                    <h3>Nenhuma conta aberta ainda</h3>
+                    <p>Abra sua primeira conta ao lado ou crie contas de demonstração para testar transferências Pix, saques e depósitos.</p>
+                    <button type="button" class="btn btn-primary" id="btnCriarDemo">
+                        + Criar 3 Contas de Demonstração
+                    </button>
+                </div>
+            </div>
+
+            <aside class="card open-account-card">
+                <div class="card-header">
+                    <div>
+                        <h2>Abrir Nova Conta</h2>
+                        <p class="muted">Sem tarifas • Agência 0001</p>
+                    </div>
+                </div>
+
+                <form id="formAbrirConta">
+                    <div class="field">
+                        <label for="novoNome">Nome do titular</label>
+                        <input type="text" id="novoNome" placeholder="Ex.: Mariana Costa" required maxlength="80">
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="novaIdade">Idade</label>
+                            <input type="number" id="novaIdade" placeholder="Ex.: 27" min="0" max="130" step="1" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="novoGenero">Gênero</label>
+                            <select id="novoGenero" required>
+                                <option value="" disabled selected>Selecione...</option>
+                                <option value="F">Feminino (F)</option>
+                                <option value="M">Masculino (M)</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="novoSaldoInicial">Depósito inicial opcional (R$)</label>
+                        <input type="number" id="novoSaldoInicial" value="0" min="0" step="1" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Abrir Minha Conta →</button>
+                </form>
+            </aside>
+        </section>
+
+        <!-- ================= TELA 2: APP DO CLIENTE LOGADO ================= -->
+        <section id="telaConta" class="hidden">
+            <div class="banking-top-grid">
+                <!-- Coluna Saldo + Ações Rápidas -->
+                <div class="card balance-hero">
+                    <div class="hero-top">
+                        <div>
+                            <span class="greeting-badge" id="contaAgenciaNumero">Agência 0001 • Conta #0001</span>
+                            <h2 id="contaSaudacao">Olá, Cliente</h2>
+                        </div>
+                        <button type="button" class="btn-icon" id="btnToggleSaldo" title="Mostrar/ocultar saldo">
+                            👁️
+                        </button>
+                    </div>
+
+                    <div class="balance-box">
+                        <span class="balance-label">Saldo disponível em conta</span>
+                        <strong class="balance-amount" id="contaSaldoValor">R$ 0</strong>
+                    </div>
+
+                    <div class="quick-actions" role="tablist" aria-label="Operações bancárias">
+                        <button type="button" class="action-tile active" data-operacao="depositar">
+                            <span class="tile-icon tile-in">↓</span>
+                            <span class="tile-label">Depositar</span>
+                        </button>
+                        <button type="button" class="action-tile" data-operacao="sacar">
+                            <span class="tile-icon tile-out">↑</span>
+                            <span class="tile-label">Sacar</span>
+                        </button>
+                        <button type="button" class="action-tile" data-operacao="pix">
+                            <span class="tile-icon tile-pix">❖</span>
+                            <span class="tile-label">Pix / Transferir</span>
+                        </button>
+                        <button type="button" class="action-tile" data-operacao="perfil">
+                            <span class="tile-icon tile-cfg">⚙</span>
+                            <span class="tile-label">Meus Dados</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cartão Virtual BancoM -->
+                <div class="virtual-card">
+                    <div class="vcard-top">
+                        <span class="vcard-brand">Banco<strong>M</strong> <em>Black</em></span>
+                        <span class="vcard-contactless">)))</span>
+                    </div>
+                    <div class="vcard-chip"></div>
+                    <div class="vcard-number" id="cartaoNumero">0001  ••••  ••••  0001</div>
+                    <div class="vcard-footer">
+                        <div>
+                            <span class="vcard-caption">TITULAR</span>
+                            <strong id="cartaoTitular">CLIENTE BANCOM</strong>
+                        </div>
+                        <div class="vcard-right">
+                            <span class="vcard-caption">CONTA</span>
+                            <strong id="cartaoTipo">CORRENTE</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="banking-bottom-grid">
+                <!-- Painel da Operação Selecionada -->
+                <div class="card operation-card">
+                    <!-- ABA DEPOSITAR -->
+                    <form id="formDepositar" class="op-panel">
+                        <h3>Depositar na Conta</h3>
+                        <p class="muted">O valor entra na hora no seu saldo disponível.</p>
+
+                        <div class="chips-row">
+                            <button type="button" class="chip" data-add-input="valorDeposito" data-valor="50">+ R$ 50</button>
+                            <button type="button" class="chip" data-add-input="valorDeposito" data-valor="100">+ R$ 100</button>
+                            <button type="button" class="chip" data-add-input="valorDeposito" data-valor="500">+ R$ 500</button>
+                            <button type="button" class="chip" data-add-input="valorDeposito" data-valor="1000">+ R$ 1.000</button>
+                        </div>
+
+                        <div class="field">
+                            <label for="valorDeposito">Valor do depósito (R$ inteiro)</label>
+                            <input type="number" id="valorDeposito" placeholder="Ex.: 200" min="1" step="1" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">Confirmar Depósito</button>
+                    </form>
+
+                    <!-- ABA SACAR -->
+                    <form id="formSacar" class="op-panel hidden">
+                        <h3>Sacar Dinheiro</h3>
+                        <p class="muted">Validação real de saldo feita pelo Java no servidor.</p>
+
+                        <div class="chips-row">
+                            <button type="button" class="chip" data-set-input="valorSaque" data-valor="50">R$ 50</button>
+                            <button type="button" class="chip" data-set-input="valorSaque" data-valor="100">R$ 100</button>
+                            <button type="button" class="chip" data-set-input="valorSaque" data-valor="500">R$ 500</button>
+                            <button type="button" class="chip" id="btnSacarTudo">Sacar Tudo</button>
+                        </div>
+
+                        <div class="field">
+                            <label for="valorSaque">Valor do saque (R$ inteiro)</label>
+                            <input type="number" id="valorSaque" placeholder="Ex.: 100" min="1" step="1" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning btn-block">Confirmar Saque</button>
+                    </form>
+
+                    <!-- ABA PIX / TRANSFERIR -->
+                    <form id="formPix" class="op-panel hidden">
+                        <h3>Enviar Pix / Transferência</h3>
+                        <p class="muted">Transfira instantaneamente para outra conta do BancoM.</p>
+
+                        <div class="field">
+                            <label for="pixDestinoId">Conta de destino</label>
+                            <select id="pixDestinoId" required></select>
+                        </div>
+
+                        <div class="chips-row">
+                            <button type="button" class="chip" data-set-input="valorPix" data-valor="50">R$ 50</button>
+                            <button type="button" class="chip" data-set-input="valorPix" data-valor="150">R$ 150</button>
+                            <button type="button" class="chip" data-set-input="valorPix" data-valor="500">R$ 500</button>
+                        </div>
+
+                        <div class="field">
+                            <label for="valorPix">Valor do Pix (R$ inteiro)</label>
+                            <input type="number" id="valorPix" placeholder="Ex.: 250" min="1" step="1" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block" id="btnEnviarPix">Enviar Pix Agora</button>
+                    </form>
+
+                    <!-- ABA MEUS DADOS -->
+                    <div id="painelPerfil" class="op-panel hidden">
+                        <h3>Dados Cadastrais</h3>
+                        <p class="muted">Atualize seu cadastro ou encerre sua conta no BancoM.</p>
+
+                        <form id="formPerfil">
+                            <div class="field">
+                                <label for="perfilNome">Nome do titular</label>
+                                <input type="text" id="perfilNome" required maxlength="80">
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="perfilIdade">Idade</label>
+                                    <input type="number" id="perfilIdade" min="0" max="130" step="1" required>
+                                </div>
+
+                                <div class="field">
+                                    <label for="perfilGenero">Gênero</label>
+                                    <select id="perfilGenero" required>
+                                        <option value="F">Feminino (F)</option>
+                                        <option value="M">Masculino (M)</option>
+                                        <option value="Outro">Outro</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-secondary btn-block">Salvar Dados Cadastrais</button>
+                        </form>
+
+                        <div class="danger-zone">
+                            <span>Deseja fechar esta conta?</span>
+                            <button type="button" class="btn btn-danger-soft btn-sm" id="btnEncerrarConta">Encerrar Conta</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Extrato da Conta -->
+                <div class="card statement-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Extrato da Conta</h3>
+                            <p class="muted">Histórico de movimentações desta conta</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btnAtualizarExtrato">↻ Atualizar</button>
+                    </div>
+
+                    <ul id="listaExtrato" class="statement-list"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TELA 3: VISÃO AGÊNCIA (GERENTE + FILTROS) ================= -->
+        <section id="telaAgencia" class="hidden">
+            <div class="agency-header">
+                <div>
+                    <h2>Visão da Agência — Todas as Contas</h2>
+                    <p class="muted">Consulte todos os correntistas usando os filtros da API</p>
+                </div>
+                <button type="button" class="btn btn-secondary" id="btnVoltarDeAgencia">← Voltar ao Banco</button>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span class="stat-label">Contas Encontradas</span>
+                    <strong class="stat-value" id="agenciaTotal">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">Custódia Total (Saldos)</span>
+                    <strong class="stat-value stat-money" id="agenciaCustodia">R$ 0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">Média de Idade</span>
+                    <strong class="stat-value" id="agenciaIdadeMedia">—</strong>
+                </article>
+            </div>
+
+            <div class="card">
+                <div class="filter-bar">
+                    <div class="filter-controls">
+                        <select id="filtroTipo">
+                            <option value="todos">Todas as contas</option>
+                            <option value="id">Buscar Conta por ID</option>
+                            <option value="genero">Filtrar por Gênero</option>
+                            <option value="idade-menor">Idade menor que...</option>
+                            <option value="idade-maior">Idade maior que...</option>
+                        </select>
+
+                        <input type="number" id="filtroNumero" class="hidden" placeholder="Digite..." min="0" step="1">
+
+                        <select id="filtroGenero" class="hidden">
+                            <option value="F">Feminino (F)</option>
+                            <option value="M">Masculino (M)</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+
+                        <button type="button" class="btn btn-secondary hidden" id="btnAplicarFiltro">Filtrar</button>
+                        <button type="button" class="btn btn-link hidden" id="btnLimparFiltro">Limpar</button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Conta</th>
+                                <th>Titular</th>
+                                <th>Idade</th>
+                                <th>Gênero</th>
+                                <th class="col-right">Saldo Atual</th>
+                                <th class="col-actions">Acesso</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaAgencia"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
